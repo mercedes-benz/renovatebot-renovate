@@ -408,6 +408,8 @@ export async function ensurePr(
         configuredLabels,
       );
 
+      const platformPrOptions = getPlatformPrOptions(config);
+
       if (
         existingPr?.targetBranch === config.baseBranch &&
         existingPrTitle === newPrTitle &&
@@ -419,6 +421,9 @@ export async function ensurePr(
         logger.debug(
           `Pull Request #${existingPr.number} does not need updating`,
         );
+        if (platformPrOptions?.autoApprove && platform.approvePr) {
+          await platform.approvePr(existingPr.number);
+        }
         return { type: 'with-pr', pr: existingPr };
       }
 
@@ -426,7 +431,7 @@ export async function ensurePr(
         number: existingPr.number,
         prTitle,
         prBody,
-        platformPrOptions: getPlatformPrOptions(config),
+        platformPrOptions: platformPrOptions,
       };
       // PR must need updating
       if (existingPr?.targetBranch !== config.baseBranch) {
